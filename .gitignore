@@ -1,0 +1,10 @@
+# 공개 GitHub 저장소에는 오직 암호화된 정적 사이트(docs/)만 업로드되도록 보호
+secrets/
+scripts/
+ADMIN_GUIDE.md
+README.md
+raw_backup/
+.build_tmp/
+.DS_Store
+*.zip
+*.sql
