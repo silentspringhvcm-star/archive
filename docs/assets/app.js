@@ -1631,6 +1631,82 @@
     });
     document.getElementById("drawer-copy-btn").addEventListener("click", copyActiveThreadText);
 
+    // Drawer Mouse Drag Resizer + Quick Wide Toggle
+    const DRAWER_WIDTH_KEY = "ss_archive_drawer_width_v1";
+    const DEFAULT_DRAWER_W = 540;
+    const WIDE_DRAWER_W = 820;
+    const drawerEl = document.getElementById("thread-drawer");
+    const resizerEl = document.getElementById("drawer-resizer");
+    const wideBtnEl = document.getElementById("drawer-wide-btn");
+
+    function clampDrawerWidth(px) {
+      const isSplitDesktop = window.innerWidth > 1180;
+      const maxAllowed = isSplitDesktop
+        ? Math.max(420, Math.min(1180, window.innerWidth - 580))
+        : Math.max(360, window.innerWidth - 24);
+      return Math.round(Math.min(maxAllowed, Math.max(350, px)));
+    }
+
+    function applyDrawerWidth(px, persist = true) {
+      const w = clampDrawerWidth(px);
+      document.documentElement.style.setProperty("--drawer-width", `${w}px`);
+      if (wideBtnEl) {
+        wideBtnEl.textContent = w >= 700 ? "⤡ 기본 폭" : "⤢ 넓게";
+      }
+      if (persist) {
+        try { localStorage.setItem(DRAWER_WIDTH_KEY, String(w)); } catch {}
+      }
+    }
+
+    try {
+      const savedW = Number(localStorage.getItem(DRAWER_WIDTH_KEY));
+      if (savedW >= 340) applyDrawerWidth(savedW, false);
+    } catch {}
+
+    window.addEventListener("resize", () => {
+      const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--drawer-width"), 10);
+      if (cur > 0) applyDrawerWidth(cur, false);
+    });
+
+    if (wideBtnEl) {
+      wideBtnEl.addEventListener("click", () => {
+        const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--drawer-width"), 10) || DEFAULT_DRAWER_W;
+        applyDrawerWidth(cur >= 700 ? DEFAULT_DRAWER_W : WIDE_DRAWER_W, true);
+      });
+    }
+
+    if (resizerEl && drawerEl) {
+      let dragging = false;
+      let rightAnchor = 0;
+
+      resizerEl.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        dragging = true;
+        rightAnchor = drawerEl.getBoundingClientRect().right;
+        document.body.classList.add("is-resizing-drawer");
+        try { resizerEl.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      resizerEl.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        applyDrawerWidth(rightAnchor - e.clientX, false);
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        document.body.classList.remove("is-resizing-drawer");
+        try { resizerEl.releasePointerCapture(e.pointerId); } catch {}
+        const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--drawer-width"), 10) || DEFAULT_DRAWER_W;
+        applyDrawerWidth(cur, true);
+      }
+
+      resizerEl.addEventListener("pointerup", endDrag);
+      resizerEl.addEventListener("pointercancel", endDrag);
+      resizerEl.addEventListener("dblclick", () => applyDrawerWidth(DEFAULT_DRAWER_W, true));
+    }
+
     // Infinite scroll auto-loader
     window.addEventListener("scroll", () => {
       if (!state.unlocked) return;

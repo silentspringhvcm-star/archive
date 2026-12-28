@@ -1,3 +1,7 @@
+:root {
+  --drawer-width: 540px;
+}
+
 :root,
 [data-theme="dark"] {
   --bg-root: #11141a;
@@ -298,11 +302,11 @@ button, input, select {
 
 /* ==================== APP SHELL LAYOUT ==================== */
 .app-shell {
-  max-width: 1460px;
+  max-width: 1840px;
   margin: 0 auto;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr) 430px;
+  grid-template-columns: 240px minmax(340px, 1fr) var(--drawer-width, 540px);
   align-items: start;
 }
 
@@ -1063,6 +1067,53 @@ button, input, select {
   display: flex;
   flex-direction: column;
 }
+
+.drawer-resizer {
+  position: absolute;
+  left: -5px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  z-index: 35;
+  touch-action: none;
+}
+.drawer-resizer::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.drawer-resizer::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.15s, height 0.15s;
+}
+.drawer-resizer:hover::before,
+body.is-resizing-drawer .drawer-resizer::before {
+  background: var(--accent);
+}
+.drawer-resizer:hover::after,
+body.is-resizing-drawer .drawer-resizer::after {
+  background: var(--accent);
+  height: 64px;
+}
+body.is-resizing-drawer {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
 .drawer-header {
   padding: 14px 16px;
   border-bottom: 1px solid var(--border);
@@ -1187,7 +1238,7 @@ button, input, select {
     right: 0;
     top: 0;
     bottom: 0;
-    width: min(480px, 100vw);
+    width: min(var(--drawer-width, 560px), 100vw);
     z-index: 60;
     border-left: 1px solid var(--border);
     box-shadow: var(--shadow);
@@ -1196,6 +1247,16 @@ button, input, select {
   }
   .thread-drawer.open {
     transform: translateX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .drawer-resizer,
+  #drawer-wide-btn {
+    display: none;
+  }
+  .thread-drawer {
+    width: 100vw;
   }
 }
 

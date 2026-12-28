@@ -126,12 +126,14 @@
 
     <!-- Right Thread / Conversation Reader Panel -->
     <section id="thread-drawer" class="thread-drawer" aria-label="대화 타래 상세 보기">
+      <div id="drawer-resizer" class="drawer-resizer" title="좌우로 드래그하여 가로 폭 조절 (더블클릭: 기본 폭 초기화)"></div>
       <div class="drawer-header">
         <div class="drawer-title-wrap">
           <h3 id="drawer-title" class="drawer-title">대화 타래</h3>
           <div id="drawer-subtitle" class="drawer-subtitle">타임라인이나 목록에서 타래를 선택하세요</div>
         </div>
         <div class="drawer-actions">
+          <button id="drawer-wide-btn" class="btn-ghost btn-sm" type="button" title="대화창 넓게/기본 전환">⤢ 넓게</button>
           <button id="drawer-copy-btn" class="btn-ghost btn-sm" type="button" hidden title="대화 텍스트 복사">📋 복사</button>
           <button id="drawer-close-btn" class="icon-btn" type="button" aria-label="타래 닫기">✕</button>
         </div>
